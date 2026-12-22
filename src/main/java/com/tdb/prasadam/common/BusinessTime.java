@@ -27,4 +27,8 @@ public class BusinessTime {
     public LocalDate today() {
         return LocalDate.ofInstant(clock.instant(), IST);
     }
+
+    public Instant startOfDay(LocalDate date) {
+        return date.atStartOfDay(IST).toInstant();
+    }
 }
