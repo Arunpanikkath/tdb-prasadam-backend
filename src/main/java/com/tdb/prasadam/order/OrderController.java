@@ -28,7 +28,10 @@ class OrderController {
 
     @ResponseStatus(HttpStatus.CREATED) // read by Swagger
     @PostMapping("/temples/{templeId}/orders")
-    @Operation(summary = "Place an order", description = "The server calculates the total from current item prices.")
+    @Operation(
+            summary = "Place an order",
+            description = "The server calculates the total from current item prices. "
+                    + "409 DAILY_LIMIT_EXCEEDED if any item would go over its daily limit; nothing is ordered then.")
     ResponseEntity<OrderResponse> place(@PathVariable long templeId, @Valid @RequestBody OrderRequest request) {
         OrderResponse order = service.place(templeId, request);
         return ResponseEntity.created(URI.create("/api/v1/orders/" + order.id()))

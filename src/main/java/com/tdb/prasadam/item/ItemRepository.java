@@ -1,9 +1,10 @@
 package com.tdb.prasadam.item;
 
-import java.util.Collection;
+import jakarta.persistence.LockModeType;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 
 public interface ItemRepository extends JpaRepository<PrasadamItem, Long> {
 
@@ -11,5 +12,7 @@ public interface ItemRepository extends JpaRepository<PrasadamItem, Long> {
 
     Optional<PrasadamItem> findByIdAndTempleId(long id, long templeId);
 
-    List<PrasadamItem> findByTempleIdAndIdIn(long templeId, Collection<Long> ids);
+    /** SELECT ... FOR UPDATE. */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    Optional<PrasadamItem> findAndLockByIdAndTempleId(long id, long templeId);
 }

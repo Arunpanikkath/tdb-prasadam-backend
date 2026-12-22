@@ -18,6 +18,9 @@ public class PrasadamItem {
     private BigDecimal price;
     private boolean active;
 
+    /** Most that can be ordered for one collection date; null means no limit. */
+    private Integer dailyLimit;
+
     protected PrasadamItem() {}
 
     PrasadamItem(long templeId, ItemRequest request) {
@@ -29,6 +32,7 @@ public class PrasadamItem {
         this.name = request.name().strip();
         this.price = request.price().setScale(2); // validated to have at most 2 decimals, so nothing is rounded
         this.active = request.active();
+        this.dailyLimit = request.dailyLimit();
     }
 
     public Long getId() {
@@ -45,5 +49,9 @@ public class PrasadamItem {
 
     public boolean isActive() {
         return active;
+    }
+
+    Integer getDailyLimit() {
+        return dailyLimit;
     }
 }
