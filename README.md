@@ -35,12 +35,52 @@ The coverage report is written to `target/site/jacoco/index.html`.
 | Method | Path | Purpose |
 |---|---|---|
 | GET | `/health` | Service status |
+| GET | `/api/v1/temples` | List temples (1 Sabarimala, 2 Attukal are seeded) |
+| POST | `/api/v1/temples/{templeId}/items` | Add an item |
+| GET | `/api/v1/temples/{templeId}/items` | List a temple's items |
+| GET | `/api/v1/temples/{templeId}/items/{itemId}` | Get an item |
+| PUT | `/api/v1/temples/{templeId}/items/{itemId}` | Replace an item (name, price, active) |
+| POST | `/api/v1/temples/{templeId}/orders` | Place an order |
+| GET | `/api/v1/orders/{orderId}` | Get an order |
+
+Amounts are rupees with two decimals. Business days are in Indian Standard Time.
+
+### Example
+
+```sh
+curl -X POST localhost:8080/api/v1/temples/1/items -H "Content-Type: application/json" \
+  -d '{"name": "Aravana", "price": 100, "active": true}'
+
+curl -X POST localhost:8080/api/v1/temples/1/orders -H "Content-Type: application/json" \
+  -d '{"devoteeName": "Lakshmi", "phone": "9876543210", "collectionCounter": "Pamba",
+       "collectionDate": "2027-01-10", "items": [{"itemId": 1, "quantity": 2}]}'
+```
+
+### Errors
+
+Every error has the same body:
+
+```json
+{"error": {"code": "VALIDATION_ERROR", "message": "Request is invalid",
+           "details": [{"field": "phone", "issue": "must be a 10-digit Indian mobile number"}]}}
+```
+
+| Status | Meaning |
+|---|---|
+| 400 | Malformed or invalid input |
+| 404 | Unknown resource in the path |
+| 409 | Clashes with current data, for example a duplicate item name |
+| 422 | Valid input the business rules refuse, for example an inactive item |
+
+## Database
+
+Liquibase owns the schema. Changesets are in `src/main/resources/db/changelog` and run at startup.
 
 ## Pull requests
 
 | Problem | PR |
 |---|---|
-| P1 Items and orders API | |
+| P1 Items and orders API | [#2](https://github.com/Arunpanikkath/tdb-prasadam-backend/pull/2) |
 | P2 Order search | |
 | P3 Daily limits | |
 | P4 Cancellation and daily collection | |
