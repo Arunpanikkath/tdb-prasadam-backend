@@ -1,0 +1,16 @@
+meta {
+  name: List items
+  type: http
+  seq: 6
+}
+
+get {
+  url: {{baseUrl}}/api/v1/temples/{{templeId}}/items
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 200
+  res.body: isArray
+}

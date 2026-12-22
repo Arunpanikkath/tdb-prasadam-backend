@@ -1,0 +1,24 @@
+meta {
+  name: Invalid price is rejected
+  type: http
+  seq: 10
+}
+
+post {
+  url: {{baseUrl}}/api/v1/temples/{{templeId}}/items
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "name": "Vada {{run}}",
+    "price": 10.005,
+    "active": true
+  }
+}
+
+assert {
+  res.status: eq 400
+  res.body.error.code: eq VALIDATION_ERROR
+}

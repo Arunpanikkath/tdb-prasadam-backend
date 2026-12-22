@@ -1,0 +1,24 @@
+meta {
+  name: Replace item
+  type: http
+  seq: 8
+}
+
+put {
+  url: {{baseUrl}}/api/v1/temples/{{templeId}}/items/{{appamId}}
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "name": "Unniyappam {{run}}",
+    "price": 50,
+    "active": true
+  }
+}
+
+assert {
+  res.status: eq 200
+  res.body.price: eq 50
+}

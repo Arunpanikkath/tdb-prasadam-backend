@@ -1,0 +1,34 @@
+meta {
+  name: Place a second order
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/api/v1/temples/{{templeId}}/orders
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "devoteeName": "Lakshmi",
+    "phone": "{{phone}}",
+    "collectionCounter": "Pamba",
+    "collectionDate": "{{collectionDate}}",
+    "items": [
+      { "itemId": {{appamId}}, "quantity": 1 }
+    ]
+  }
+}
+
+assert {
+  res.status: eq 201
+  res.body.total: eq 50
+}
+
+script:post-response {
+  if (res.getStatus() === 201) {
+    bru.setVar("secondOrderId", res.getBody().id);
+  }
+}

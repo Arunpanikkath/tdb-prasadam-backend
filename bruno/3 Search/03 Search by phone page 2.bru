@@ -1,0 +1,24 @@
+meta {
+  name: Search by phone page 2
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/api/v1/temples/{{templeId}}/orders?phone={{phone}}&limit=1&cursor={{nextCursor}}
+  body: none
+  auth: none
+}
+
+params:query {
+  phone: {{phone}}
+  limit: 1
+  cursor: {{nextCursor}}
+}
+
+assert {
+  res.status: eq 200
+  res.body.orders: length 1
+  res.body.orders[0].id: eq {{orderId}}
+  res.body.nextCursor: isNull
+}

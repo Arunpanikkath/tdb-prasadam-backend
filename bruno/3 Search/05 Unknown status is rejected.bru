@@ -1,0 +1,20 @@
+meta {
+  name: Unknown status is rejected
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{baseUrl}}/api/v1/temples/{{templeId}}/orders?status=EATEN
+  body: none
+  auth: none
+}
+
+params:query {
+  status: EATEN
+}
+
+assert {
+  res.status: eq 400
+  res.body.error.code: eq VALIDATION_ERROR
+}

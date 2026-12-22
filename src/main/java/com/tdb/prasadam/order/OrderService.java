@@ -2,15 +2,13 @@ package com.tdb.prasadam.order;
 
 import com.tdb.prasadam.common.ApiException;
 import com.tdb.prasadam.common.BusinessTime;
-import com.tdb.prasadam.item.ItemRepository;
+import com.tdb.prasadam.item.DailyLimits;
 import com.tdb.prasadam.item.PrasadamItem;
 import com.tdb.prasadam.temple.TempleRepository;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.function.Function;
-import java.util.stream.Collectors;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -19,13 +17,13 @@ import org.springframework.transaction.annotation.Transactional;
 class OrderService {
 
     private final OrderRepository orders;
-    private final ItemRepository items;
+    private final DailyLimits dailyLimits;
     private final TempleRepository temples;
     private final BusinessTime time;
 
-    OrderService(OrderRepository orders, ItemRepository items, TempleRepository temples, BusinessTime time) {
+    OrderService(OrderRepository orders, DailyLimits dailyLimits, TempleRepository temples, BusinessTime time) {
         this.orders = orders;
-        this.items = items;
+        this.dailyLimits = dailyLimits;
         this.temples = temples;
         this.time = time;
     }
@@ -37,12 +35,13 @@ class OrderService {
             throw ApiException.invalid("collectionDate", "must be today or later");
         }
 
-        Map<Long, PrasadamItem> found = items.findByTempleIdAndIdIn(templeId, distinctItemIds(request)).stream()
-                .collect(Collectors.toMap(PrasadamItem::getId, Function.identity()));
+        Map<Long, PrasadamItem> found = dailyLimits.lockItems(templeId, distinctItemIds(request));
 
         PrasadamOrder order = new PrasadamOrder(templeId, request, time.now());
         for (OrderRequest.Line line : request.items()) {
-            order.addLine(requireOrderable(found.get(line.itemId()), line.itemId()), line.quantity());
+            PrasadamItem item = requireOrderable(found.get(line.itemId()), line.itemId());
+            dailyLimits.reserve(item, request.collectionDate(), line.quantity());
+            order.addLine(item, line.quantity());
         }
         return OrderResponse.of(orders.save(order));
     }

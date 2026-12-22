@@ -1,0 +1,17 @@
+meta {
+  name: List temples
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/api/v1/temples
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 200
+  res.body: isArray
+  res.body[0].id: eq 1
+}

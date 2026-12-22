@@ -1,0 +1,14 @@
+script:pre-request {
+  // Fresh values for each run, so the collection can be run again on the same database
+  if (!bru.getVar("run")) {
+    const run = String(Date.now());
+    bru.setVar("run", run);
+    bru.setVar("phone", "9" + run.slice(-9));
+    bru.setVar("collectionDate", new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10));
+  }
+}
+
+docs {
+  Start the app with `./mvnw spring-boot:run` and pick the **Local** environment.
+  Run the folders in order: later requests use the ids saved by earlier ones.
+}

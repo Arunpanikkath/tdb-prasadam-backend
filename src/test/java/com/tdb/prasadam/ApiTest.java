@@ -48,6 +48,7 @@ abstract class ApiTest {
         clock.now = NOON;
         jdbc.update("DELETE FROM order_line");
         jdbc.update("DELETE FROM prasadam_order");
+        jdbc.update("DELETE FROM item_daily_count");
         jdbc.update("DELETE FROM prasadam_item");
     }
 
