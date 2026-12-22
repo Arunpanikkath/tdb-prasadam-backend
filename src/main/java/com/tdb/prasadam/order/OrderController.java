@@ -4,6 +4,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import java.net.URI;
+import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -32,6 +33,12 @@ class OrderController {
         OrderResponse order = service.place(templeId, request);
         return ResponseEntity.created(URI.create("/api/v1/orders/" + order.id()))
                 .body(order);
+    }
+
+    @GetMapping("/temples/{templeId}/orders")
+    @Operation(summary = "Search a temple's orders", description = "Newest first. All filters are optional.")
+    OrderPage search(@PathVariable long templeId, @Valid @ParameterObject OrderSearch search) {
+        return service.search(templeId, search);
     }
 
     @GetMapping("/orders/{orderId}")

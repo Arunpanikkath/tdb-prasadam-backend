@@ -41,6 +41,7 @@ The coverage report is written to `target/site/jacoco/index.html`.
 | GET | `/api/v1/temples/{templeId}/items/{itemId}` | Get an item |
 | PUT | `/api/v1/temples/{templeId}/items/{itemId}` | Replace an item (name, price, active) |
 | POST | `/api/v1/temples/{templeId}/orders` | Place an order |
+| GET | `/api/v1/temples/{templeId}/orders` | Search orders by `collectionDate`, `status`, `phone` |
 | GET | `/api/v1/orders/{orderId}` | Get an order |
 
 Amounts are rupees with two decimals. Business days are in Indian Standard Time.
@@ -55,6 +56,16 @@ curl -X POST localhost:8080/api/v1/temples/1/orders -H "Content-Type: applicatio
   -d '{"devoteeName": "Lakshmi", "phone": "9876543210", "collectionCounter": "Pamba",
        "collectionDate": "2027-01-10", "items": [{"itemId": 1, "quantity": 2}]}'
 ```
+
+### Searching and paging
+
+```sh
+curl "localhost:8080/api/v1/temples/1/orders?phone=9876543210"
+curl "localhost:8080/api/v1/temples/1/orders?collectionDate=2027-01-10&status=PLACED&limit=50"
+```
+
+Orders come newest first, 20 to a page (`limit` allows up to 100). To get the next page, repeat the request with
+`cursor` set to the `nextCursor` of the page you have. `nextCursor` is `null` on the last page.
 
 ### Errors
 
@@ -81,7 +92,7 @@ Liquibase owns the schema. Changesets are in `src/main/resources/db/changelog` a
 | Problem | PR |
 |---|---|
 | P1 Items and orders API | [#2](https://github.com/Arunpanikkath/tdb-prasadam-backend/pull/2) |
-| P2 Order search | |
+| P2 Order search | [#4](https://github.com/Arunpanikkath/tdb-prasadam-backend/pull/4) |
 | P3 Daily limits | |
 | P4 Cancellation and daily collection | |
 
