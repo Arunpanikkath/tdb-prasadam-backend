@@ -5,20 +5,13 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import java.util.ArrayList;
 import java.util.List;
-import java.util.concurrent.Callable;
-import java.util.concurrent.CountDownLatch;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
-import java.util.concurrent.Future;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;
 
 class DailyLimitApiTest extends ApiTest {
 
     private static final String DAY = "2026-12-25";
-    private static final int THREADS = 20;
 
     @Test
     void with_limit_5_and_4_ordered_an_order_for_2_is_rejected_and_for_1_succeeds() throws Exception {
@@ -106,53 +99,6 @@ class DailyLimitApiTest extends ApiTest {
         postJson("/api/v1/temples/1/items", limitedJson("Aravana", 0))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.error.details[0].field").value("dailyLimit"));
-    }
-
-    private interface Request {
-        int send(int i) throws Exception;
-    }
-
-    /** Sends all requests at the same moment and returns their HTTP statuses. */
-    private static List<Integer> simultaneously(Request request) throws Exception {
-        CountDownLatch ready = new CountDownLatch(THREADS);
-        CountDownLatch go = new CountDownLatch(1);
-        try (ExecutorService pool = Executors.newFixedThreadPool(THREADS)) {
-            List<Future<Integer>> futures = new ArrayList<>();
-            for (int i = 0; i < THREADS; i++) {
-                int n = i;
-                Callable<Integer> task = () -> {
-                    ready.countDown();
-                    go.await();
-                    return request.send(n);
-                };
-                futures.add(pool.submit(task));
-            }
-            ready.await();
-            go.countDown();
-            List<Integer> statuses = new ArrayList<>();
-            for (Future<Integer> future : futures) {
-                statuses.add(future.get());
-            }
-            return statuses;
-        }
-    }
-
-    private long orderedOn(String date, long item) {
-        return jdbc.queryForObject(
-                "SELECT ordered FROM item_daily_count WHERE item_id = ? AND collection_date = ?",
-                Long.class,
-                item,
-                java.sql.Date.valueOf(date));
-    }
-
-    private static String limitedJson(String name, int limit) {
-        return """
-                {"name": "%s", "price": 100, "active": true, "dailyLimit": %d}"""
-                .formatted(name, limit);
-    }
-
-    private long createLimited(String name, int limit) throws Exception {
-        return idOf(postJson("/api/v1/temples/1/items", limitedJson(name, limit)));
     }
 
     private void setLimit(long item, int limit) throws Exception {
