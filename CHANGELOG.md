@@ -5,6 +5,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Added
+- **P2 Order search:** list a temple's orders by collection date, status and phone number, in stable cursor pages.
+  Liquibase changeset `004-order-search-indexes`.
 - **P1 Items and orders API:** manage a temple's prasadam items; place an order whose total the server
   calculates; get an order by id; one JSON format for all errors; Swagger documentation.
   Liquibase changesets `001-temples-and-items`, `002-orders` and `003-item-name-ignores-case`.
