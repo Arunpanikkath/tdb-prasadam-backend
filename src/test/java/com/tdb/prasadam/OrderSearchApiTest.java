@@ -36,6 +36,8 @@ class OrderSearchApiTest extends ApiTest {
         search("phone", LAKSHMI).andExpect(jsonPath("$.orders[*].id", contains((int) second, (int) first)));
         search("phone", "+91 98765 43210")
                 .andExpect(jsonPath("$.orders.length()").value(2));
+        search("phone", " 919876543210") // what "+919876543210" in a URL decodes to
+                .andExpect(jsonPath("$.orders.length()").value(2));
         search("phone", "9000000000").andExpect(jsonPath("$.orders").isEmpty());
     }
 

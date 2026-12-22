@@ -20,6 +20,11 @@ record OrderSearch(
 
     private static final int DEFAULT_LIMIT = 20;
 
+    /** An unescaped + in a URL arrives as a space, so "+91..." would otherwise be refused. */
+    OrderSearch {
+        phone = phone == null ? null : phone.strip();
+    }
+
     int limitOrDefault() {
         return limit == null ? DEFAULT_LIMIT : limit;
     }
