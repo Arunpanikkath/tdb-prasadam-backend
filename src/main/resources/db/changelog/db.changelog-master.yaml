@@ -1,2 +1,4 @@
 # One changeset file per schema change, applied in this order. Never edit an applied changeset; add a new one.
-databaseChangeLog: []
+databaseChangeLog:
+  - include: { file: 001-temples-and-items.sql, relativeToChangelogFile: true }
+  - include: { file: 002-orders.sql, relativeToChangelogFile: true }
