@@ -73,6 +73,26 @@ class ItemApiTest extends ApiTest {
     }
 
     @Test
+    void item_name_is_unique_whatever_its_case() throws Exception {
+        createItem("Aravana", "100");
+
+        postJson(ITEMS, itemJson("ARAVANA", "120", true)).andExpect(status().isConflict());
+    }
+
+    @Test
+    void renaming_to_a_taken_name_is_a_conflict() throws Exception {
+        createItem("Aravana", "100");
+        long appam = createItem("Appam", "50");
+
+        mvc.perform(put(ITEMS + "/" + appam)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(itemJson("Aravana", "50", true)))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.error.code").value("ITEM_NAME_TAKEN"));
+        mvc.perform(get(ITEMS + "/" + appam)).andExpect(jsonPath("$.name").value("Appam"));
+    }
+
+    @Test
     void unknown_temple_or_item_is_not_found() throws Exception {
         long id = createItem("Aravana", "100");
 
