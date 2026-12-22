@@ -12,5 +12,5 @@ get {
 
 assert {
   res.status: eq 400
-  res.body.error.code: eq BAD_REQUEST
+  res.body.error.code: eq VALIDATION_ERROR
 }

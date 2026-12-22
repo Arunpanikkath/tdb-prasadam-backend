@@ -107,7 +107,8 @@ class DailyCollectionReportApiTest extends ApiTest {
                 .andExpect(jsonPath("$.error.details[0].field").value("date"));
         mvc.perform(get(path))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.error.code").value("BAD_REQUEST"));
+                .andExpect(jsonPath("$.error.code").value(VALIDATION_ERROR))
+                .andExpect(jsonPath("$.error.details[0].field").value("date"));
         mvc.perform(get("/api/v1/temples/99/reports/daily-collection").param("date", TODAY))
                 .andExpect(status().isNotFound());
     }
