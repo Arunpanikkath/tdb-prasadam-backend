@@ -39,7 +39,7 @@ The coverage report is written to `target/site/jacoco/index.html`.
 | POST | `/api/v1/temples/{templeId}/items` | Add an item |
 | GET | `/api/v1/temples/{templeId}/items` | List a temple's items |
 | GET | `/api/v1/temples/{templeId}/items/{itemId}` | Get an item |
-| PUT | `/api/v1/temples/{templeId}/items/{itemId}` | Replace an item (name, price, active) |
+| PUT | `/api/v1/temples/{templeId}/items/{itemId}` | Replace an item (name, price, active, daily limit) |
 | POST | `/api/v1/temples/{templeId}/orders` | Place an order |
 | GET | `/api/v1/temples/{templeId}/orders` | Search orders by `collectionDate`, `status`, `phone` |
 | GET | `/api/v1/orders/{orderId}` | Get an order |
@@ -67,6 +67,16 @@ curl "localhost:8080/api/v1/temples/1/orders?collectionDate=2027-01-10&status=PL
 Orders come newest first, 20 to a page (`limit` allows up to 100). To get the next page, repeat the request with
 `cursor` set to the `nextCursor` of the page you have. `nextCursor` is `null` on the last page.
 
+### Daily limits
+
+An item can have a `dailyLimit`, the most that can be ordered for one collection date. Leave it out for no limit.
+An order that would go over it is refused with `409 DAILY_LIMIT_EXCEEDED`, and none of its items are ordered.
+
+```sh
+curl -X PUT localhost:8080/api/v1/temples/1/items/1 -H "Content-Type: application/json" \
+  -d '{"name": "Aravana", "price": 100, "active": true, "dailyLimit": 500}'
+```
+
 ### Errors
 
 Every error has the same body:
@@ -80,7 +90,7 @@ Every error has the same body:
 |---|---|
 | 400 | Malformed or invalid input |
 | 404 | Unknown resource in the path |
-| 409 | Clashes with current data, for example a duplicate item name |
+| 409 | Clashes with current data, for example a duplicate item name or a full daily limit |
 | 422 | Valid input the business rules refuse, for example an inactive item |
 
 ## Database
@@ -93,7 +103,7 @@ Liquibase owns the schema. Changesets are in `src/main/resources/db/changelog` a
 |---|---|
 | P1 Items and orders API | [#2](https://github.com/Arunpanikkath/tdb-prasadam-backend/pull/2) |
 | P2 Order search | [#4](https://github.com/Arunpanikkath/tdb-prasadam-backend/pull/4) |
-| P3 Daily limits | |
+| P3 Daily limits | [#6](https://github.com/Arunpanikkath/tdb-prasadam-backend/pull/6) |
 | P4 Cancellation and daily collection | |
 
 Assumptions and trade-offs are written up in each PR. Changes are listed in [CHANGELOG.md](CHANGELOG.md).
