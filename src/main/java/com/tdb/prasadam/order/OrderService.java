@@ -6,10 +6,12 @@ import com.tdb.prasadam.item.ItemRepository;
 import com.tdb.prasadam.item.PrasadamItem;
 import com.tdb.prasadam.temple.TempleRepository;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -50,6 +52,18 @@ class OrderService {
         return orders.findWithLinesById(orderId)
                 .map(OrderResponse::of)
                 .orElseThrow(() -> ApiException.notFound("Order", orderId));
+    }
+
+    /** Newest first by id. The next page continues below the last id seen, so new orders cannot shift it. */
+    @Transactional(readOnly = true)
+    OrderPage search(long templeId, OrderSearch search) {
+        temples.requireExists(templeId);
+        int limit = search.limitOrDefault();
+        List<PrasadamOrder> found = orders.findBy(
+                search.in(templeId), query -> query.sortBy(Sort.by("id").descending())
+                        .limit(limit + 1)
+                        .all());
+        return OrderPage.of(found, limit);
     }
 
     private static Set<Long> distinctItemIds(OrderRequest request) {
