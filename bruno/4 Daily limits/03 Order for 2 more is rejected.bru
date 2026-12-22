@@ -1,0 +1,28 @@
+meta {
+  name: Order for 2 more is rejected
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/api/v1/temples/{{templeId}}/orders
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "devoteeName": "Lakshmi",
+    "phone": "{{phone}}",
+    "collectionCounter": "Pamba",
+    "collectionDate": "{{collectionDate}}",
+    "items": [
+      { "itemId": {{limitedId}}, "quantity": 2 }
+    ]
+  }
+}
+
+assert {
+  res.status: eq 409
+  res.body.error.code: eq DAILY_LIMIT_EXCEEDED
+}

@@ -1,0 +1,28 @@
+meta {
+  name: Inactive item is rejected
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/api/v1/temples/{{templeId}}/orders
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "devoteeName": "Lakshmi",
+    "phone": "{{phone}}",
+    "collectionCounter": "Pamba",
+    "collectionDate": "{{collectionDate}}",
+    "items": [
+      { "itemId": {{inactiveId}}, "quantity": 1 }
+    ]
+  }
+}
+
+assert {
+  res.status: eq 422
+  res.body.error.code: eq ITEM_INACTIVE
+}

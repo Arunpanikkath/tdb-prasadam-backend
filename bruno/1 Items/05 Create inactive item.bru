@@ -1,0 +1,30 @@
+meta {
+  name: Create inactive item
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{baseUrl}}/api/v1/temples/{{templeId}}/items
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "name": "Payasam {{run}}",
+    "price": 80,
+    "active": false
+  }
+}
+
+assert {
+  res.status: eq 201
+  res.body.active: eq false
+}
+
+script:post-response {
+  if (res.getStatus() === 201) {
+    bru.setVar("inactiveId", res.getBody().id);
+  }
+}

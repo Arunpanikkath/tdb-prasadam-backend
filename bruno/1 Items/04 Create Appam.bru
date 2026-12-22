@@ -1,0 +1,30 @@
+meta {
+  name: Create Appam
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/api/v1/temples/{{templeId}}/items
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "name": "Appam {{run}}",
+    "price": 50,
+    "active": true
+  }
+}
+
+assert {
+  res.status: eq 201
+  res.body.price: eq 50
+}
+
+script:post-response {
+  if (res.getStatus() === 201) {
+    bru.setVar("appamId", res.getBody().id);
+  }
+}

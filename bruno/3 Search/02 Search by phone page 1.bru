@@ -1,0 +1,28 @@
+meta {
+  name: Search by phone page 1
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/api/v1/temples/{{templeId}}/orders?phone={{phone}}&limit=1
+  body: none
+  auth: none
+}
+
+params:query {
+  phone: {{phone}}
+  limit: 1
+}
+
+assert {
+  res.status: eq 200
+  res.body.orders: length 1
+  res.body.orders[0].id: eq {{secondOrderId}}
+}
+
+script:post-response {
+  if (res.getStatus() === 200) {
+    bru.setVar("nextCursor", res.getBody().nextCursor);
+  }
+}

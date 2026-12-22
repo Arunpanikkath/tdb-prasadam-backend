@@ -30,6 +30,18 @@ Data is kept in `./data/`. Delete that folder to start clean.
 CI (`.github/workflows/ci.yml`) runs `./mvnw verify` on every pull request and on `main`.
 The coverage report is written to `target/site/jacoco/index.html`.
 
+### Try the API in Bruno
+
+The `bruno/` folder is a [Bruno](https://www.usebruno.com) collection with a request for every endpoint, including the
+error cases. Each request checks its own response.
+
+1. Start the app with `./mvnw spring-boot:run`.
+2. In Bruno choose **Open Collection** and select the `bruno` folder.
+3. Pick the **Local** environment at the top right.
+4. Run the whole collection, or run the folders in order. Later requests use ids saved by earlier ones.
+
+From a terminal (Node 18+): `cd bruno && npx @usebruno/cli run -r --env Local`
+
 ## Endpoints
 
 | Method | Path | Purpose |
