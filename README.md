@@ -23,7 +23,7 @@ Data is kept in `./data/`. Delete that folder to start clean.
 
 ```sh
 ./mvnw test             # tests only
-./mvnw verify           # tests + Spotless format check + 91% JaCoCo coverage gate
+./mvnw verify           # tests + Spotless format check + 95% JaCoCo coverage gate
 ./mvnw spotless:apply   # format the code
 ```
 
