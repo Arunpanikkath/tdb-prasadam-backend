@@ -1,0 +1,15 @@
+target/
+data/
+*.db
+.env
+.env.*
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/
+.claude/
+CLAUDE.md
+interview-notes/
+*.pdf

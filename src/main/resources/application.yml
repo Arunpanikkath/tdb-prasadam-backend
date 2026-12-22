@@ -1,0 +1,19 @@
+spring:
+  application:
+    name: tdb-prasadam-backend
+  datasource:
+    # File database, so data survives a restart. Tests override this with an in-memory one.
+    url: jdbc:h2:file:./data/prasadam;LOCK_TIMEOUT=10000
+    username: sa
+    password: ""
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate # Liquibase owns the schema; Hibernate only checks that entities match it
+    properties:
+      hibernate.jdbc.time_zone: UTC
+  liquibase:
+    change-log: classpath:db/changelog/db.changelog-master.yaml
+  jackson:
+    deserialization:
+      accept-float-as-int: false # quantity 1.5 is an error, not 1
