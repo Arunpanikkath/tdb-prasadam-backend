@@ -8,6 +8,13 @@ import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.time.ZoneOffset;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.Callable;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -29,6 +36,8 @@ abstract class ApiTest {
 
     /** 12:00 IST on 22 December 2026. */
     static final Instant NOON = Instant.parse("2026-12-22T06:30:00Z");
+
+    static final int THREADS = 20;
 
     static final String TODAY = "2026-12-22";
 
@@ -88,6 +97,53 @@ abstract class ApiTest {
                 .getResponse()
                 .getContentAsString();
         return ((Number) JsonPath.read(body, "$.id")).longValue();
+    }
+
+    protected interface Request {
+        int send(int i) throws Exception;
+    }
+
+    /** Sends all requests at the same moment and returns their HTTP statuses. */
+    protected static List<Integer> simultaneously(Request request) throws Exception {
+        CountDownLatch ready = new CountDownLatch(THREADS);
+        CountDownLatch go = new CountDownLatch(1);
+        try (ExecutorService pool = Executors.newFixedThreadPool(THREADS)) {
+            List<Future<Integer>> futures = new ArrayList<>();
+            for (int i = 0; i < THREADS; i++) {
+                int n = i;
+                Callable<Integer> task = () -> {
+                    ready.countDown();
+                    go.await();
+                    return request.send(n);
+                };
+                futures.add(pool.submit(task));
+            }
+            ready.await();
+            go.countDown();
+            List<Integer> statuses = new ArrayList<>();
+            for (Future<Integer> future : futures) {
+                statuses.add(future.get());
+            }
+            return statuses;
+        }
+    }
+
+    protected long orderedOn(String date, long item) {
+        return jdbc.queryForObject(
+                "SELECT ordered FROM item_daily_count WHERE item_id = ? AND collection_date = ?",
+                Long.class,
+                item,
+                java.sql.Date.valueOf(date));
+    }
+
+    protected static String limitedJson(String name, int limit) {
+        return """
+                {"name": "%s", "price": 100, "active": true, "dailyLimit": %d}"""
+                .formatted(name, limit);
+    }
+
+    protected long createLimited(String name, int limit) throws Exception {
+        return idOf(postJson("/api/v1/temples/1/items", limitedJson(name, limit)));
     }
 
     static class TestClock extends Clock {

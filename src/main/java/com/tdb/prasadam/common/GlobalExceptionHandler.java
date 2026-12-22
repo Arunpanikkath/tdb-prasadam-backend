@@ -10,6 +10,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.context.request.WebRequest;
@@ -47,6 +48,13 @@ class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
                 .map((FieldError f) -> new ApiError.Detail(f.getField(), f.getDefaultMessage()))
                 .toList();
         return ResponseEntity.badRequest().body(ApiError.of("VALIDATION_ERROR", "Request is invalid", details));
+    }
+
+    @Override
+    protected ResponseEntity<Object> handleMissingServletRequestParameter(
+            MissingServletRequestParameterException e, HttpHeaders headers, HttpStatusCode status, WebRequest request) {
+        return ResponseEntity.badRequest()
+                .body(ApiException.invalid(e.getParameterName(), "is required").body());
     }
 
     @Override

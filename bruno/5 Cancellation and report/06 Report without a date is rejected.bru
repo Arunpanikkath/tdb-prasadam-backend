@@ -1,0 +1,16 @@
+meta {
+  name: Report without a date is rejected
+  type: http
+  seq: 6
+}
+
+get {
+  url: {{baseUrl}}/api/v1/temples/{{templeId}}/reports/daily-collection
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 400
+  res.body.error.code: eq VALIDATION_ERROR
+}

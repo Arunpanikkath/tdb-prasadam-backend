@@ -55,6 +55,8 @@ From a terminal (Node 18+): `cd bruno && npx @usebruno/cli run -r --env Local`
 | POST | `/api/v1/temples/{templeId}/orders` | Place an order |
 | GET | `/api/v1/temples/{templeId}/orders` | Search orders by `collectionDate`, `status`, `phone` |
 | GET | `/api/v1/orders/{orderId}` | Get an order |
+| POST | `/api/v1/orders/{orderId}/cancel` | Cancel an order and free its daily limit |
+| GET | `/api/v1/temples/{templeId}/reports/daily-collection` | Daily collection report for a `date` |
 
 Amounts are rupees with two decimals. Business days are in Indian Standard Time.
 
@@ -89,6 +91,17 @@ curl -X PUT localhost:8080/api/v1/temples/1/items/1 -H "Content-Type: applicatio
   -d '{"name": "Aravana", "price": 100, "active": true, "dailyLimit": 500}'
 ```
 
+### Cancellation and daily collection
+
+```sh
+curl -X POST localhost:8080/api/v1/orders/1/cancel
+curl "localhost:8080/api/v1/temples/1/reports/daily-collection?date=2026-12-22"
+```
+
+The report gives the total amount and the count per item for orders **placed** on that day in Indian Standard Time,
+whatever their collection date. Cancelled orders are left out, so cancelling an order changes the report of the day it
+was placed.
+
 ### Errors
 
 Every error has the same body:
@@ -102,7 +115,7 @@ Every error has the same body:
 |---|---|
 | 400 | Malformed or invalid input |
 | 404 | Unknown resource in the path |
-| 409 | Clashes with current data, for example a duplicate item name or a full daily limit |
+| 409 | Clashes with current data, for example a duplicate item name a full daily limit or an order already cancelled |
 | 422 | Valid input the business rules refuse, for example an inactive item |
 
 ## Database
@@ -116,6 +129,6 @@ Liquibase owns the schema. Changesets are in `src/main/resources/db/changelog` a
 | P1 Items and orders API | [#2](https://github.com/Arunpanikkath/tdb-prasadam-backend/pull/2) |
 | P2 Order search | [#4](https://github.com/Arunpanikkath/tdb-prasadam-backend/pull/4) |
 | P3 Daily limits | [#6](https://github.com/Arunpanikkath/tdb-prasadam-backend/pull/6) |
-| P4 Cancellation and daily collection | |
+| P4 Cancellation and daily collection | [#8](https://github.com/Arunpanikkath/tdb-prasadam-backend/pull/8) |
 
 Assumptions and trade-offs are written up in each PR. Changes are listed in [CHANGELOG.md](CHANGELOG.md).

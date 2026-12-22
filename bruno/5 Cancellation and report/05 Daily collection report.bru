@@ -1,0 +1,28 @@
+meta {
+  name: Daily collection report
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{baseUrl}}/api/v1/temples/{{templeId}}/reports/daily-collection?date={{today}}
+  body: none
+  auth: none
+}
+
+params:query {
+  date: {{today}}
+}
+
+assert {
+  res.status: eq 200
+  res.body.items: isArray
+}
+
+tests {
+  test("total equals the sum of its items, in paise", function () {
+    const paise = (rupees) => Math.round(rupees * 100);
+    const sum = res.getBody().items.reduce((total, item) => total + paise(item.amount), 0);
+    expect(paise(res.getBody().total)).to.equal(sum);
+  });
+}

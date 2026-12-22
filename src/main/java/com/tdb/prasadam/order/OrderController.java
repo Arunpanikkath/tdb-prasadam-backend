@@ -44,6 +44,14 @@ class OrderController {
         return service.search(templeId, search);
     }
 
+    @PostMapping("/orders/{orderId}/cancel")
+    @Operation(
+            summary = "Cancel an order",
+            description = "Frees its daily limit. 409 ORDER_ALREADY_CANCELLED if it was cancelled before.")
+    OrderResponse cancel(@PathVariable long orderId) {
+        return service.cancel(orderId);
+    }
+
     @GetMapping("/orders/{orderId}")
     @Operation(summary = "Get an order by id")
     OrderResponse get(@PathVariable long orderId) {

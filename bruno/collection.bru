@@ -5,6 +5,8 @@ script:pre-request {
     bru.setVar("run", run);
     bru.setVar("phone", "9" + run.slice(-9));
     bru.setVar("collectionDate", new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10));
+    // Today in Indian Standard Time (UTC+5:30), for the daily report
+    bru.setVar("today", new Date(Date.now() + 5.5 * 60 * 60 * 1000).toISOString().slice(0, 10));
   }
 }
 
