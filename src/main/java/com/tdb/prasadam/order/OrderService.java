@@ -46,6 +46,25 @@ class OrderService {
         return OrderResponse.of(orders.save(order));
     }
 
+    /** The order row is locked first, so of two simultaneous cancels only one gives the limit back. */
+    @Transactional
+    OrderResponse cancel(long orderId) {
+        PrasadamOrder order =
+                orders.findAndLockById(orderId).orElseThrow(() -> ApiException.notFound("Order", orderId));
+        if (order.getStatus() == OrderStatus.CANCELLED) {
+            throw ApiException.conflict("ORDER_ALREADY_CANCELLED", "Order " + orderId + " is already cancelled");
+        }
+
+        List<Long> itemIds =
+                order.getLines().stream().map(line -> line.getItem().getId()).toList();
+        dailyLimits.lockItems(order.getTempleId(), itemIds);
+        for (OrderLine line : order.getLines()) {
+            dailyLimits.release(line.getItem(), order.getCollectionDate(), line.getQuantity());
+        }
+        order.cancel(time.now());
+        return OrderResponse.of(order);
+    }
+
     @Transactional(readOnly = true)
     OrderResponse get(long orderId) {
         return orders.findWithLinesById(orderId)

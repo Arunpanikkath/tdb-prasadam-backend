@@ -37,6 +37,7 @@ class PrasadamOrder {
 
     private BigDecimal total;
     private Instant createdAt;
+    private Instant cancelledAt;
 
     @OneToMany(mappedBy = "order", cascade = CascadeType.PERSIST)
     @OrderBy("id")
@@ -60,6 +61,11 @@ class PrasadamOrder {
         OrderLine line = new OrderLine(this, item, quantity);
         lines.add(line);
         total = total.add(line.lineTotal());
+    }
+
+    void cancel(Instant at) {
+        status = OrderStatus.CANCELLED;
+        cancelledAt = at;
     }
 
     Long getId() {
@@ -96,6 +102,10 @@ class PrasadamOrder {
 
     Instant getCreatedAt() {
         return createdAt;
+    }
+
+    Instant getCancelledAt() {
+        return cancelledAt;
     }
 
     List<OrderLine> getLines() {

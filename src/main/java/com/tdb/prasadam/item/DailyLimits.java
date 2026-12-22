@@ -51,4 +51,9 @@ public class DailyLimits {
         }
         count.add(quantity);
     }
+
+    /** Gives back what an order reserved. */
+    public void release(PrasadamItem item, LocalDate date, int quantity) {
+        counts.findByItemIdAndCollectionDate(item.getId(), date).orElseThrow().add(-quantity);
+    }
 }

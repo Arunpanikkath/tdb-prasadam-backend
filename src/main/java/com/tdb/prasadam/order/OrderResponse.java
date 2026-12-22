@@ -15,6 +15,7 @@ record OrderResponse(
         OrderStatus status,
         BigDecimal total,
         Instant createdAt,
+        Instant cancelledAt,
         List<Line> items) {
 
     record Line(Long itemId, String name, int quantity, BigDecimal unitPrice, BigDecimal lineTotal) {}
@@ -38,6 +39,7 @@ record OrderResponse(
                 order.getStatus(),
                 order.getTotal(),
                 order.getCreatedAt(),
+                order.getCancelledAt(),
                 lines);
     }
 }
