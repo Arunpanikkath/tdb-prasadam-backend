@@ -1,0 +1,16 @@
+meta {
+  name: Cancel order
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/api/v1/orders/{{limitedOrderId}}/cancel
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 200
+  res.body.status: eq CANCELLED
+}

@@ -1,0 +1,16 @@
+meta {
+  name: Cancelling again is a conflict
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/api/v1/orders/{{limitedOrderId}}/cancel
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 409
+  res.body.error.code: eq ORDER_ALREADY_CANCELLED
+}
